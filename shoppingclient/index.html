@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+	<head>
+	<meta charset="UTF-8">
+	<title>华清购物商城</title>
+		<style>
+			*{
+				border: 0;
+				margin: 0;
+				padding: 0;
+			}
+			.el-header, .el-footer {
+				background-color: #B3C0D1;
+				color: #333;
+				text-align: center;
+				line-height: 60px;
+			}
+			.el-aside {
+				background-color: #D3DCE6;
+				color: #333;
+				text-align: center;
+				line-height: 100px;
+			}
+			.el-main {
+				background-color: #E9EEF3;
+				color: #333;
+				text-align: center;
+				line-height: 160px;
+			}		
+		</style>
+		<link rel="stylesheet" type="text/css" href="js/element_ui.css" />
+		<script src="js/vue.min.js"></script>
+		<script src="js/element_ui.js"></script>
+		<script src="js/axios.min.js"></script>
+	</head>
+	<body>
+		<div id="app">
+			<el-container>
+				<el-header><h1>华清购物商城</h1></el-header>
+				<el-container>
+					<el-aside width="200px">
+						<el-menu default-active="1-1" unique-opened="true" class="el-menu-vertical-demo">
+							<el-submenu index="0">
+								<template slot="title"><i class="el-icon-menu"></i>商品信息管理</template>
+								<el-menu-item-group>
+									<el-menu-item index="0-1" @click="url='goodsmain.html?'+Math.random()">商品信息</el-menu-item>
+								</el-menu-item-group>
+							</el-submenu>
+							<el-submenu index="1">
+								<template slot="title"><i class="el-icon-menu"></i>订单信息管理</template>
+								<el-menu-item-group>
+									<el-menu-item index="1-1" @click="url='ordersmain.html?'+Math.random()">订单信息</el-menu-item>
+								</el-menu-item-group>
+							</el-submenu>
+						</el-menu>
+					</el-aside>
+					<el-main>
+						<iframe :src="url" width="95%" height="580px" scrolling="auto"></iframe>
+					</el-main>
+				</el-container>
+				<el-footer>华清&copy;购物商城</el-footer>
+			</el-container>
+		</div>
+		<script type="text/javascript">
+			var vm = new Vue({
+				el:"#app",
+				data:{
+					url: "ordersmain.html",
+				},
+				methods:{
+					
+				}
+			})
+		</script>
+	</body>
+</html>

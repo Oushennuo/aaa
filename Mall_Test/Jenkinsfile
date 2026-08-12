@@ -1,0 +1,93 @@
+pipeline {
+    agent any
+
+    environment {
+        TEST_ENV = "dev"
+        PYTHON_VERSION = "3.8"
+        ALLURE_VERSION = "2.13.2"
+    }
+
+    stages {
+        stage('拉取代码') {
+            steps {
+                // TODO: 上传到 GitHub 后请将下面 URL 替换为你的实际仓库地址，分支根据需要修改（main / master）
+                git branch: 'main', url: 'https://github.com/<your-name>/<your-repo>.git'
+            }
+        }
+
+        stage('环境准备') {
+            steps {
+                sh "python --version"
+                sh "pip --version"
+            }
+        }
+
+        stage('安装依赖') {
+            steps {
+                sh "pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple"
+            }
+        }
+
+        stage('运行测试') {
+            steps {
+                sh """
+                    cd Mall_Test
+                    pytest testcases/ -v --alluredir=reports/allure-results --tb=short
+                """
+            }
+            post {
+                always {
+                    allure(
+                        includeProperties: false,
+                        jdk: '',
+                        properties: [],
+                        reportBuildPolicy: 'ALWAYS',
+                        results: [[path: 'Mall_Test/reports/allure-results']]
+                    )
+                    junit(
+                        testResults: '**/reports/junit-results.xml',
+                        allowEmptyResults: true
+                    )
+                }
+            }
+        }
+
+        stage('生成报告') {
+            steps {
+                sh """
+                    cd Mall_Test
+                    allure generate reports/allure-results -o reports/allure-report --clean
+                """
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'Mall_Test/reports/allure-report/**', fingerprint: true
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "测试通过！"
+        }
+        failure {
+            echo "测试失败，请查看报告！"
+            // TODO: 请替换为真实通知邮箱，并在 Jenkins 系统设置中配置好 Email Extension 插件的 SMTP 服务
+            emailext (
+                subject: "【自动化测试失败】Mall Test Pipeline #${BUILD_NUMBER}",
+                body: """
+                    构建编号: #${BUILD_NUMBER}
+                    构建结果: ${BUILD_STATUS}
+                    构建URL: ${BUILD_URL}
+                    测试报告: ${BUILD_URL}allure
+                """,
+                to: '<your-email@example.com>',
+                attachLog: true
+            )
+        }
+        always {
+            cleanWs()
+        }
+    }
+}

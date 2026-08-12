@@ -1,0 +1,89 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+# ===================== 补充：JVM 崩溃日志 =====================
+hs_err_pid*.log
+replay_pid*.log
+java_pid*.hprof
+*.mdmp
+
+# ===================== 补充：Python / Pytest 产物 =====================
+# Byte-compiled / optimized
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# C extensions
+*.so
+
+# Virtual environments
+venv/
+venv.bak/
+env/
+ENV/
+.venv/
+
+# Pytest 缓存与运行产物
+.pytest_cache/
+.pytest_cache
+.coverage
+htmlcov/
+coverage.xml
+coverage-report/
+*.cover
+
+# ===================== 补充：测试报告 / 日志 =====================
+# Mall_Test 报告与日志
+Mall_Test/reports/
+Mall_Test/logs/
+# JUnit XML（由 pytest 生成）
+**/reports/junit-results.xml
+
+# ===================== 补充：系统 / 编辑器 =====================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+# Windows 快捷键文件
+*.lnk
+
+# ===================== 补充：Nacos / 临时文件 =====================
+nacos/data/
+nacos/logs/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~

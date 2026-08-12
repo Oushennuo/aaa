@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+	<head>
+	<meta charset="UTF-8">
+	<title>ptypes here</title>
+	<head>
+		<meta charset="utf-8">
+		<title></title>
+		<link rel="stylesheet" type="text/css" href="js/element_ui.css" />
+		<script src="js/vue.min.js"></script>
+		<script src="js/element_ui.js"></script>
+		<script src="js/axios.min.js"></script>
+	</head>
+	<body>
+		<div id="app">
+			<el-breadcrumb separator="/">
+			  <el-breadcrumb-item>首页</el-breadcrumb-item>
+			  <el-breadcrumb-item>商品信息管理</el-breadcrumb-item>
+			  <el-breadcrumb-item>商品信息展示</el-breadcrumb-item>
+			</el-breadcrumb>
+			<el-row>
+				<el-col style="text-align: center;"><h2>商品信息管理</h2></el-col>
+			</el-row>
+			<el-table :data="list" ref="objs" style="width: 100%;">
+				<el-table-column type="selection" align="center"></el-table-column>
+				<el-table-column prop="gid" label="编号" align="center"></el-table-column>
+				<el-table-column prop="gname" label="名称" align="center"></el-table-column>
+				<el-table-column prop="gtype" label="类型" align="center"></el-table-column>
+				<el-table-column prop="gprice" label="价格" align="center"></el-table-column>
+				<el-table-column prop="gnum" label="库存" align="center"></el-table-column>
+				<el-table-column prop="gbackup" label="备注" align="center"></el-table-column>
+				<el-table-column label="操作" align="center" width="180px">
+					<template slot-scope="scope">
+						<el-button size="small" type="primary" @click="toupdate(scope.$index, show=true, url='update', action='修改')">修改</el-button>
+						<el-button size="small" type="danger" @click="deleteobj(scope.$index)">删除</el-button>
+					</template>
+				</el-table-column>
+			</el-table>
+			<el-row style="margin-top: 5px;">
+				<el-col :xs="4" :sm="4">
+					<el-button type="danger" size="medium" style="width: 120px;"  @click="deleteList">删除选中项</el-button>
+				</el-col>
+				<el-col :xs="4" :sm="4" style="text-align: right;">
+					<el-button type="primary" size="medium" style="width: 120px;" @click="toinsert(show=true, url='insert', action='录入')">添加</el-button>
+				</el-col>
+			</el-row>
+			<el-dialog :title="action" :visible.sync="show">
+				<el-form ref="form" :model="goods" label-width="80px" size="mini">
+					<el-form-item label="编号">
+						<el-input v-model="goods.gid" readonly></el-input>
+					</el-form-item>
+					<el-form-item label="名称">
+						<el-input v-model="goods.gname"></el-input>
+					</el-form-item>
+					<el-form-item label="类型">
+						<el-input v-model="goods.gtype"></el-input>
+					</el-form-item>
+					<el-form-item label="价格">
+						<el-input v-model="goods.gprice"></el-input>
+					</el-form-item>
+					<el-form-item label="库存">
+						<el-input v-model="goods.gnum"></el-input>
+					</el-form-item>
+					<el-form-item label="备注">
+						<el-input v-model="goods.gbackup"></el-input>
+					</el-form-item>
+					<el-form-item size="large">
+						<el-button type="primary" size="medium" @click="modify">保存</el-button>
+					</el-form-item>
+				</el-form>
+			</el-dialog>
+		</div>
+		<script type="text/javascript">
+			var vm = new Vue({
+				el: "#app",
+				data: {
+					show: false,
+					url: '',
+					action: '',
+					goods: {},
+					list: [],
+				},
+				created: function() {
+					axios.defaults.baseURL = "http://localhost:8261/";
+					this.selectList();
+				},
+				methods: {
+					selectList: function() {
+						axios.post("selectList").then(res=>{
+							this.list = res.data;
+						})
+					},
+					deleteobj: function(i) {
+						this.$confirm("确认删除？", "提示", {
+							confirmButtonText: "确定",
+							cancelButtonText: "取消",
+							type: "warning"
+						}).then(()=>{
+							axios.post("delete?gid="+this.list[i].gid).then(res=>{
+								if(res.data=="1"){
+									this.$message({
+										type: "success",
+										message: "操作成功！"
+									});
+									//删除当前行
+									this.list.splice(i, 1);
+								}else{
+									this.$message({
+										type: "error",
+										message: "操作失败！"
+									});
+								}
+							})
+						}).catch(() => {
+							this.$message({
+								type: "info",
+								message: "已取消删除！"
+							});          
+						});
+					},
+					toinsert: function() {
+						this.goods = {};
+					},
+					toupdate: function(i) {
+						this.goods = this.list[i];
+					},
+					modify: function() {
+						axios.post(this.url, this.goods).then(res=>{
+							if(res.data=="1"){
+								this.$message({
+									type: "success",
+									message: "操作成功！"
+								});
+								if(this.url.lastIndexOf("insert")>=0){
+									this.goods = {};
+									this.selectList();
+								}
+							}else{
+								this.$message({
+									type: "error",
+									message: "操作失败！"
+								});
+							}
+						})
+					},
+					deleteList: function() {
+						let selections = this.$refs.objs.selection;
+						if(selections.length==0){
+							this.$message({
+								type: "error",
+								message: "必须选中一行！"
+							});
+							return;
+						}
+						let ids = [];
+						for(let i=0; i<selections.length; i++){
+							ids.push(selections[i].gid);
+						}
+						this.$confirm("是否删除所有选中项？", "提示", {
+							confirmButtonText: "确定",
+							cancelButtonText: "取消",
+							type: "warning"
+						}).then(()=>{
+							// var params = new URLSearchParams();
+							// params.append("gids", ids);
+							axios.post("deleteList", selections).then(res=>{
+								if(res.data=="1"){
+									this.$message({
+										type: "success",
+										message: "删除成功！"
+									});
+									this.selectList();
+								}else{
+									this.$message({
+										type: "error",
+										message: "删除失败！"
+									});
+								}
+							})
+						}).catch(() => {
+							this.$message({
+								type: "info",
+								message: "已取消删除！"
+							});
+						});
+					}
+				}
+			})
+		</script>
+	</body>
+</html>

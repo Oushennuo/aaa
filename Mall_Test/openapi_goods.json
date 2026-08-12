@@ -1,0 +1,337 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "商品服务API",
+    "description": "商城测试系统 - 商品服务接口文档",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8261",
+      "description": "开发环境"
+    },
+    {
+      "url": "http://prod-goods-server:8261",
+      "description": "生产环境"
+    }
+  ],
+  "tags": [
+    {
+      "name": "商品服务",
+      "description": "商品相关接口"
+    }
+  ],
+  "paths": {
+    "/insert": {
+      "post": {
+        "tags": ["商品服务"],
+        "summary": "新增商品",
+        "description": "创建一个新商品",
+        "requestBody": {
+          "description": "商品信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoodsCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/update": {
+      "post": {
+        "tags": ["商品服务"],
+        "summary": "更新商品",
+        "description": "更新商品信息",
+        "requestBody": {
+          "description": "商品更新信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoodsUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/delete": {
+      "get": {
+        "tags": ["商品服务"],
+        "summary": "删除商品",
+        "description": "根据商品ID删除商品",
+        "parameters": [
+          {
+            "name": "gid",
+            "in": "query",
+            "description": "商品ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/selectOne": {
+      "get": {
+        "tags": ["商品服务"],
+        "summary": "查询单个商品",
+        "description": "根据商品ID查询商品详情",
+        "parameters": [
+          {
+            "name": "gid",
+            "in": "query",
+            "description": "商品ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Goods"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "商品不存在",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "商品不存在"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/selectList": {
+      "get": {
+        "tags": ["商品服务"],
+        "summary": "查询商品列表",
+        "description": "获取所有商品列表",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Goods"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/updateGnum": {
+      "get": {
+        "tags": ["商品服务"],
+        "summary": "更新库存",
+        "description": "扣减或增加商品库存（num为负数表示扣减，正数表示增加）",
+        "parameters": [
+          {
+            "name": "gid",
+            "in": "query",
+            "description": "商品ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "num",
+            "in": "query",
+            "description": "库存变化数量（负数扣减，正数增加）",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": -1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "库存不足",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "库存不足"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Goods": {
+        "type": "object",
+        "properties": {
+          "gid": {
+            "type": "integer",
+            "description": "商品ID"
+          },
+          "gname": {
+            "type": "string",
+            "description": "商品名称"
+          },
+          "gtype": {
+            "type": "string",
+            "description": "商品类型"
+          },
+          "gprice": {
+            "type": "number",
+            "description": "商品价格"
+          },
+          "gnum": {
+            "type": "integer",
+            "description": "商品库存数量"
+          },
+          "gbackup": {
+            "type": "string",
+            "description": "商品备注"
+          }
+        }
+      },
+      "GoodsCreateRequest": {
+        "type": "object",
+        "properties": {
+          "gname": {
+            "type": "string",
+            "description": "商品名称",
+            "example": "电子产品-手机"
+          },
+          "gtype": {
+            "type": "string",
+            "description": "商品类型",
+            "example": "电子产品"
+          },
+          "gprice": {
+            "type": "number",
+            "description": "商品价格",
+            "example": 2999.0
+          },
+          "gnum": {
+            "type": "integer",
+            "description": "商品库存数量",
+            "example": 50
+          },
+          "gbackup": {
+            "type": "string",
+            "description": "商品备注",
+            "example": "测试数据"
+          }
+        },
+        "required": ["gname", "gtype", "gprice", "gnum"]
+      },
+      "GoodsUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "gid": {
+            "type": "integer",
+            "description": "商品ID",
+            "example": 1
+          },
+          "gname": {
+            "type": "string",
+            "description": "商品名称",
+            "example": "更新后的商品名称"
+          },
+          "gtype": {
+            "type": "string",
+            "description": "商品类型",
+            "example": "日用品"
+          },
+          "gprice": {
+            "type": "number",
+            "description": "商品价格",
+            "example": 199.0
+          },
+          "gnum": {
+            "type": "integer",
+            "description": "商品库存数量",
+            "example": 100
+          },
+          "gbackup": {
+            "type": "string",
+            "description": "商品备注",
+            "example": "更新后备注"
+          }
+        },
+        "required": ["gid"]
+      }
+    }
+  }
+}

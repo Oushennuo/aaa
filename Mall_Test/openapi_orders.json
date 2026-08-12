@@ -1,0 +1,415 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "订单服务API",
+    "description": "商城测试系统 - 订单服务接口文档",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8361",
+      "description": "开发环境"
+    },
+    {
+      "url": "http://prod-orders-server:8361",
+      "description": "生产环境"
+    }
+  ],
+  "tags": [
+    {
+      "name": "订单服务",
+      "description": "订单相关接口"
+    }
+  ],
+  "paths": {
+    "/insert": {
+      "post": {
+        "tags": ["订单服务"],
+        "summary": "创建订单",
+        "description": "创建一个新订单，会远程调用商品服务扣减库存",
+        "requestBody": {
+          "description": "订单信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务异常",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "库存不足"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/update": {
+      "post": {
+        "tags": ["订单服务"],
+        "summary": "更新订单",
+        "description": "更新订单信息，常用于支付回调更新订单状态",
+        "requestBody": {
+          "description": "订单更新信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/delete": {
+      "get": {
+        "tags": ["订单服务"],
+        "summary": "删除订单",
+        "description": "根据订单编号删除订单，会恢复商品库存",
+        "parameters": [
+          {
+            "name": "oid",
+            "in": "query",
+            "description": "订单编号(out_trade_no)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ORD1234567890ABCDEFG"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/selectOne": {
+      "get": {
+        "tags": ["订单服务"],
+        "summary": "查询单个订单",
+        "description": "根据订单编号查询订单详情",
+        "parameters": [
+          {
+            "name": "oid",
+            "in": "query",
+            "description": "订单编号(out_trade_no)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ORD1234567890ABCDEFG"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "订单不存在",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "订单不存在"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/selectList": {
+      "get": {
+        "tags": ["订单服务"],
+        "summary": "查询订单列表",
+        "description": "获取所有订单列表",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Order"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pay": {
+      "post": {
+        "tags": ["订单服务"],
+        "summary": "订单支付",
+        "description": "模拟订单支付接口",
+        "requestBody": {
+          "description": "支付信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "out_trade_no": {
+                    "type": "string",
+                    "description": "订单编号",
+                    "example": "ORD1234567890ABCDEFG"
+                  },
+                  "pay_amount": {
+                    "type": "string",
+                    "description": "支付金额",
+                    "example": "100.00"
+                  }
+                },
+                "required": ["out_trade_no", "pay_amount"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "支付成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/returnUrl": {
+      "get": {
+        "tags": ["订单服务"],
+        "summary": "支付回调地址",
+        "description": "支付平台回调地址，用于接收支付结果",
+        "parameters": [
+          {
+            "name": "out_trade_no",
+            "in": "query",
+            "description": "订单编号",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ORD1234567890ABCDEFG"
+            }
+          },
+          {
+            "name": "trade_no",
+            "in": "query",
+            "description": "支付平台交易号",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "20260713220011041050500000000000"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "支付状态",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "SUCCESS"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "回调处理成功",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "success"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Order": {
+        "type": "object",
+        "properties": {
+          "oid": {
+            "type": "integer",
+            "description": "订单ID"
+          },
+          "out_trade_no": {
+            "type": "string",
+            "description": "订单编号"
+          },
+          "gid": {
+            "type": "integer",
+            "description": "商品ID"
+          },
+          "subject": {
+            "type": "string",
+            "description": "订单标题"
+          },
+          "total_amount": {
+            "type": "string",
+            "description": "订单总金额"
+          },
+          "body": {
+            "type": "string",
+            "description": "订单描述"
+          },
+          "gprice": {
+            "type": "number",
+            "description": "商品单价"
+          },
+          "onum": {
+            "type": "integer",
+            "description": "购买数量"
+          },
+          "ostate": {
+            "type": "string",
+            "description": "订单状态",
+            "enum": ["未付款", "已付款", "已取消", "已发货"]
+          }
+        }
+      },
+      "OrderCreateRequest": {
+        "type": "object",
+        "properties": {
+          "out_trade_no": {
+            "type": "string",
+            "description": "订单编号",
+            "example": "ORD1234567890ABCDEFG"
+          },
+          "gid": {
+            "type": "integer",
+            "description": "商品ID",
+            "example": 1
+          },
+          "subject": {
+            "type": "string",
+            "description": "订单标题",
+            "example": "测试订单"
+          },
+          "total_amount": {
+            "type": "string",
+            "description": "订单总金额",
+            "example": "100.00"
+          },
+          "body": {
+            "type": "string",
+            "description": "订单描述",
+            "example": "测试订单描述"
+          },
+          "gprice": {
+            "type": "number",
+            "description": "商品单价",
+            "example": 100.0
+          },
+          "onum": {
+            "type": "integer",
+            "description": "购买数量",
+            "example": 1
+          },
+          "ostate": {
+            "type": "string",
+            "description": "订单状态",
+            "example": "未付款"
+          }
+        },
+        "required": ["out_trade_no", "gid", "subject", "total_amount", "body", "gprice", "onum", "ostate"]
+      },
+      "OrderUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "out_trade_no": {
+            "type": "string",
+            "description": "订单编号",
+            "example": "ORD1234567890ABCDEFG"
+          },
+          "ostate": {
+            "type": "string",
+            "description": "订单状态",
+            "enum": ["未付款", "已付款", "已取消", "已发货"],
+            "example": "已付款"
+          },
+          "trade_no": {
+            "type": "string",
+            "description": "支付平台交易号",
+            "example": "20260713220011041050500000000000"
+          },
+          "seller_id": {
+            "type": "string",
+            "description": "商家ID",
+            "example": "2088102178632080"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "回调时间",
+            "example": "2026-07-13 19:00:00"
+          }
+        },
+        "required": ["out_trade_no", "ostate"]
+      }
+    }
+  }
+}

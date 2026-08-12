@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+	<head>
+	<meta charset="UTF-8">
+	<title>ptypes here</title>
+	<head>
+		<meta charset="utf-8">
+		<title></title>
+		<link rel="stylesheet" type="text/css" href="js/element_ui.css" />
+		<script src="js/vue.min.js"></script>
+		<script src="js/element_ui.js"></script>
+		<script src="js/axios.min.js"></script>
+	</head>
+	<body>
+		<div id="app">
+			<el-breadcrumb separator="/">
+			  <el-breadcrumb-item>首页</el-breadcrumb-item>
+			  <el-breadcrumb-item>订单信息管理</el-breadcrumb-item>
+			  <el-breadcrumb-item>订单信息展示</el-breadcrumb-item>
+			</el-breadcrumb>
+			<el-row>
+				<el-col style="text-align: center;"><h2>订单信息管理</h2></el-col>
+			</el-row>
+			<el-table :data="list" ref="objs" style="width: 100%;">
+				<el-table-column type="selection" align="center"></el-table-column>
+				<el-table-column prop="out_trade_no" label="编号" align="center" width="120px"></el-table-column>
+				<el-table-column prop="subject" label="名称" align="center"></el-table-column>
+				<el-table-column prop="total_amount" label="付款金额" align="center"></el-table-column>
+				<el-table-column prop="gprice" label="单价" align="center"></el-table-column>
+				<el-table-column prop="onum" label="数量" align="center"></el-table-column>
+				<el-table-column prop="trade_no" label="流水号" show-overflow-tooltip align="center"></el-table-column>
+				<el-table-column prop="seller_id" label="商户ID" show-overflow-tooltip align="center"></el-table-column>
+				<el-table-column prop="timestamp" label="支付时间" show-overflow-tooltip align="center"></el-table-column>
+				<el-table-column prop="ostate" label="状态" align="center"></el-table-column>
+				<el-table-column label="操作" align="center" width="220px">
+					<template slot-scope="scope">
+						<el-button size="small" type="primary" v-show="scope.row.ostate=='未付款'" @click="pay(orders=scope.row)">支付</el-button>
+						<el-button size="small" type="primary" v-show="scope.row.ostate=='未付款'" @click="toupdate(scope.$index, show=true, url='update', action='修改')">修改</el-button>
+						<el-button size="small" type="danger" v-show="scope.row.ostate=='未付款'" @click="deleteobj(scope.$index)">删除</el-button>
+					</template>
+				</el-table-column>
+			</el-table>
+			<el-row style="margin-top: 5px;">
+				<el-col :xs="4" :sm="4">
+					<el-button type="danger" size="medium" style="width: 120px;"  @click="deleteList">删除选中项</el-button>
+				</el-col>
+				<el-col :xs="4" :sm="4" style="text-align: right;">
+					<el-button type="primary" size="medium" style="width: 120px;" @click="toinsert(show=true, url='insert', action='录入')">添加</el-button>
+				</el-col>
+			</el-row>
+			<el-dialog :title="action" :visible.sync="show">
+				<el-form ref="form" :model="orders" label-width="80px" size="mini">
+					<el-form-item label="编号">
+						<el-input v-model="orders.out_trade_no" readonly></el-input>
+					</el-form-item>
+					<el-form-item label="商品">
+						<el-select v-model="orders.subject" @change="changeGoods" placeholder="请选择商品">
+							<el-option :label="goods.gname" v-for="goods in goodsList" :value="goods.gname"></el-option>
+						</el-select>
+					</el-form-item>
+					<el-form-item label="付款金额">
+						<el-input v-model="total_amount" readonly></el-input>
+					</el-form-item>
+					<el-form-item label="单价">
+						<el-input v-model="orders.gprice" readonly></el-input>
+					</el-form-item>
+					<el-form-item label="数量">
+						<el-input v-model="orders.onum" type="number"></el-input>
+					</el-form-item>
+					<el-form-item label="状态">
+						<el-input v-model="orders.ostate" readonly></el-input>
+					</el-form-item>
+					<el-form-item size="large">
+						<el-button type="primary" size="medium" @click="modify">保存</el-button>
+					</el-form-item>
+				</el-form>
+			</el-dialog>
+		</div>
+		<script type="text/javascript">
+			var vm = new Vue({
+				el: "#app",
+				data: {
+					show: false,
+					url: '',
+					action: '',
+					orders: {},
+					list: [],
+					goodsList: [],
+				},
+				computed:{
+					total_amount () {
+						return this.orders.gprice*this.orders.onum;
+					}
+				},
+				created: function() {
+					axios.defaults.baseURL = "http://localhost:8361/";
+					this.selectGoodsList();
+					this.selectList();
+				},
+				methods: {
+					pay(){
+						axios.post("pay", this.orders).then(res=>{
+						  console.log(res.data)
+						  //查找到当前页面的body，将后台返回的form替换掉他的内容
+						  document.querySelector('body').innerHTML = res.data;
+						  //执行submit表单提交，让页面重定向，跳转到支付宝页面
+						  document.forms[0].submit();
+						})
+					},
+					selectList: function() {
+						axios.post("selectList").then(res=>{
+							this.list = res.data;
+						})
+					},
+					selectGoodsList: function() {
+						axios.post("http://localhost:8261/selectList").then(res=>{
+							this.goodsList = res.data;
+						})
+					},
+					toinsert: function() {
+						this.orders = {
+							ostate: '未付款',
+							onum: 1,
+							subject: vm.goodsList[0].gname,
+							gprice: vm.goodsList[0].gprice,
+							gid: vm.goodsList[0].gid,
+						};
+					},
+					findByGname(gname){
+						let gi = 0;
+						this.goodsList.forEach((v,i)=>{
+							if(v.gname == gname){
+								gi = i;
+							}
+						})
+						return gi;
+					},
+					changeGoods(){
+						let i = this.findByGname(this.orders.subject);
+						this.orders.gprice = this.goodsList[i].gprice;
+						this.orders.subject = this.goodsList[i].gname;
+						this.orders.gid = this.goodsList[i].gid;
+					},
+					deleteobj: function(i) {
+						this.$confirm("确认删除？", "提示", {
+							confirmButtonText: "确定",
+							cancelButtonText: "取消",
+							type: "warning"
+						}).then(()=>{
+							axios.post("delete?oid="+this.list[i].out_trade_no).then(res=>{
+								if(res.data=="1"){
+									this.$message({
+										type: "success",
+										message: "操作成功！"
+									});
+									//删除当前行
+									this.list.splice(i, 1);
+								}else{
+									this.$message({
+										type: "error",
+										message: "操作失败！"
+									});
+								}
+							})
+						}).catch(() => {
+							this.$message({
+								type: "info",
+								message: "已取消删除！"
+							});          
+						});
+					},
+					toupdate: function(i) {
+						this.orders = this.list[i];
+					},
+					modify: function() {
+						this.orders.total_amount = this.total_amount;
+						axios.post(this.url, this.orders).then(res=>{
+							if(res.data=="1"){
+								this.$message({
+									type: "success",
+									message: "操作成功！"
+								});
+								if(this.url.lastIndexOf("insert")>=0){
+									this.selectList();
+								}
+							}else{
+								this.$message({
+									type: "error",
+									message: "操作失败！"
+								});
+							}
+						})
+					},
+					deleteList: function() {
+						let selections = this.$refs.objs.selection;
+						if(selections.length==0){
+							this.$message({
+								type: "error",
+								message: "必须选中一行！"
+							});
+							return;
+						}
+						let ids = [];
+						for(let i=0; i<selections.length; i++){
+							ids.push(selections[i].out_trade_no);
+						}
+						this.$confirm("是否删除所有选中项？", "提示", {
+							confirmButtonText: "确定",
+							cancelButtonText: "取消",
+							type: "warning"
+						}).then(()=>{
+							// var params = new URLSearchParams();
+							// params.append("oids", ids);
+							axios.post("deleteList", selections).then(res=>{
+								if(res.data=="1"){
+									this.$message({
+										type: "success",
+										message: "删除成功！"
+									});
+									this.selectList();
+								}else{
+									this.$message({
+										type: "error",
+										message: "删除失败！"
+									});
+								}
+							})
+						}).catch(() => {
+							this.$message({
+								type: "info",
+								message: "已取消删除！"
+							});
+						});
+					}
+				}
+			})
+		</script>
+	</body>
+</html>

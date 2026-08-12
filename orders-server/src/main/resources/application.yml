@@ -1,0 +1,18 @@
+# 应用名称
+spring:
+  application:
+    name: orders-server
+  datasource:
+    url: jdbc:mysql://localhost:3309/shopping?useUnicode=true&characterEncoding=utf-8&serverTimezone=UTC
+    username: root
+    password:
+    driver-class-name: com.mysql.jdbc.Driver
+  jpa:
+    hibernate:
+      #自动生成数据库表（关键）
+      ddl-auto: update
+    #显示jpa执行的sql
+    show-sql: true
+# 应用服务 WEB 访问端口
+server:
+  port: 8361
